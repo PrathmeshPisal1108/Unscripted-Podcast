@@ -1,0 +1,15 @@
+{
+  "short_name": "Unscripted",
+  "name": "Unscripted by Lalit",
+  "icons": [
+    {
+      "src": "assets/logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ],
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#08080D",
+  "background_color": "#08080D"
+}
