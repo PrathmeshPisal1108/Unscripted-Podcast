@@ -10,7 +10,7 @@ const guests = [
     name: 'Greeva Kansara',
     designation: 'Actress & Comedian',
     bio: 'Widely beloved comedy sensation known for character portrayals like "Mangu". On Unscripted, she uncovers the real truths of Gujarati cinema and comedy fame.',
-    image: 'https://i.ytimg.com/vi/_JG6yoo2hH8/maxresdefault.jpg',
+    image: 'https://i.ytimg.com/vi/_JG6yoo2hH8/hqdefault.jpg',
     videoId: '_JG6yoo2hH8',
     instagram: 'https://www.instagram.com/greevakansaraofficial/',
     instagramHandle: '@greevakansaraofficial',
@@ -22,7 +22,7 @@ const guests = [
     name: 'Sudaksh Darji',
     designation: 'Digital Creator & DJ',
     bio: 'Surat-based digital influencer, DJ, and creator with immense viral traction. Known for raw humor, authentic dialogue delivery, and relatable cultural content.',
-    image: 'https://i.ytimg.com/vi/CZ1V86-23hs/maxresdefault.jpg',
+    image: 'https://i.ytimg.com/vi/CZ1V86-23hs/hqdefault.jpg',
     videoId: 'CZ1V86-23hs',
     instagram: 'https://www.instagram.com/sudaksh_dj/',
     instagramHandle: '@sudaksh_dj',
@@ -34,7 +34,7 @@ const guests = [
     name: 'Kairavi Buch',
     designation: 'Folk & Garba Singer',
     bio: 'Iconic vocalist whose vibrant performances headline global Garba festivals. She speaks candidly with Lalit about vocal discipline, stage pressure, and heritage music.',
-    image: 'https://i.ytimg.com/vi/cLjRwBZ_uus/maxresdefault.jpg',
+    image: 'https://i.ytimg.com/vi/cLjRwBZ_uus/hqdefault.jpg',
     videoId: 'cLjRwBZ_uus',
     instagram: 'https://www.instagram.com/kairavibuch/',
     instagramHandle: '@kairavibuch',
@@ -46,7 +46,7 @@ const guests = [
     name: 'Chetan Salunkhe',
     designation: 'Dance Plus 4 Champion',
     bio: 'Winner of Star Plus Dance Plus Season 4 under mentor Punit Pathak. A self-taught popping prodigy from Pune who defied poverty to conquer national television.',
-    image: 'https://i.ytimg.com/vi/zyOibWT51fs/maxresdefault.jpg',
+    image: 'https://i.ytimg.com/vi/zyOibWT51fs/hqdefault.jpg',
     videoId: 'zyOibWT51fs',
     instagram: 'https://www.instagram.com/chetan_salunkhe_3931/',
     instagramHandle: '@chetan_salunkhe_3931',
@@ -89,21 +89,20 @@ const Guests = () => {
               className="group"
             >
               <div className="h-full flex flex-col rounded-3xl overflow-hidden bg-white border border-black/10 p-3.5 shadow-offrecord card-3d-hover">
-                {/* Photo Container with no-referrer and fallback */}
-                <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-slate-950 mb-4 shadow-inner">
+                {/* Photo & Thumbnail Container with 16:9 Aspect Ratio (No CORS blocking) */}
+                <div className="relative aspect-video rounded-2xl overflow-hidden bg-slate-950 mb-4 shadow-inner group/thumb">
                   <img
                     src={g.image}
                     alt={g.name}
                     referrerPolicy="no-referrer"
-                    crossOrigin="anonymous"
                     loading="lazy"
                     className="w-full h-full object-cover object-center transform transition-transform duration-700 group-hover:scale-105"
                     onError={(e) => {
-                      e.target.onerror = null;
-                      e.target.src = `https://i.ytimg.com/vi/${g.videoId}/hqdefault.jpg`;
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = `https://i.ytimg.com/vi/${g.videoId}/hqdefault.jpg`;
                     }}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none" />
 
                   <div className="absolute top-3 left-3">
                     <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-offrecord-lime text-black border border-black/10 shadow-sm">
@@ -116,10 +115,11 @@ const Guests = () => {
                     href={g.youtubeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="absolute bottom-3 right-3 p-2 rounded-full bg-white/90 backdrop-blur-md text-[#0C1126] hover:bg-white shadow-md transition-transform hover:scale-110 flex items-center justify-center"
+                    className="absolute bottom-3 right-3 px-2.5 py-1.5 rounded-full bg-black/80 hover:bg-red-600 text-white backdrop-blur-md shadow-md transition-all duration-300 flex items-center gap-1.5 text-[11px] font-bold"
                     title="Watch episode on YouTube"
                   >
-                    <YouTubeIcon className="w-4 h-4" variant="colored" />
+                    <YouTubeIcon className="w-3.5 h-3.5" variant="white" />
+                    <span>Watch</span>
                   </a>
                 </div>
 

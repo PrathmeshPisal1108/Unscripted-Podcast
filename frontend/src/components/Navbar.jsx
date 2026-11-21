@@ -53,8 +53,8 @@ const Navbar = () => {
       <header
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
           isScrolled
-            ? 'offrecord-nav py-2.5 sm:py-3 shadow-md'
-            : 'bg-transparent py-3 sm:py-5'
+            ? 'bg-gradient-to-r from-sky-100/95 via-violet-100/95 to-indigo-100/95 backdrop-blur-xl py-2.5 sm:py-3 border-b border-indigo-200/60 shadow-lg shadow-indigo-500/10'
+            : 'bg-gradient-to-r from-sky-50/90 via-violet-50/90 to-indigo-50/90 backdrop-blur-md py-3 sm:py-5 border-b border-indigo-100/50 shadow-sm'
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -95,7 +95,7 @@ const Navbar = () => {
             </Link>
 
             {/* Desktop Navigation Links — 3D Floating Pill Container */}
-            <nav className="hidden lg:flex items-center gap-1 xl:gap-2 bg-white/95 backdrop-blur-md px-3 xl:px-4 py-1.5 rounded-full border border-black/10 shadow-md shadow-black/5">
+            <nav className="hidden lg:flex items-center gap-1 xl:gap-2 bg-white/90 backdrop-blur-md px-3 xl:px-4 py-1.5 rounded-full border border-indigo-200/60 shadow-md shadow-indigo-500/5">
               {navLinks.map((link) => (
                 <NavLink
                   key={link.name}
@@ -142,7 +142,7 @@ const Navbar = () => {
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="p-2 sm:p-2.5 rounded-full bg-white border border-black/10 text-[#0C1126] hover:bg-black/5 transition-all shadow-sm focus:outline-none"
+                className="p-2 sm:p-2.5 rounded-full bg-white/90 border border-indigo-200/60 text-[#0C1126] hover:bg-white transition-all shadow-sm focus:outline-none"
                 aria-label={mobileMenuOpen ? 'Close Navigation Menu' : 'Open Navigation Menu'}
                 aria-expanded={mobileMenuOpen}
               >
@@ -161,7 +161,7 @@ const Navbar = () => {
           onClick={() => setMobileMenuOpen(false)}
         >
           <div
-            className="fixed inset-y-0 right-0 w-full max-w-xs sm:max-w-sm bg-[#F5F7EC] border-l border-black/10 shadow-2xl p-6 flex flex-col justify-between overflow-y-auto"
+            className="fixed inset-y-0 right-0 w-full max-w-xs sm:max-w-sm bg-gradient-to-b from-sky-50 via-violet-50 to-[#F5F7EC] border-l border-indigo-200/50 shadow-2xl p-6 flex flex-col justify-between overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Drawer Header without duplicate logo */}
