@@ -42,9 +42,10 @@ const guestProfiles = [
     name: 'Kairavi Buch',
     role: 'Folk & Garba Vocalist',
     category: 'Music & Arts',
-    avatar: 'https://i.ytimg.com/vi/cLjRwBZ_uus/maxresdefault.jpg',
+    avatar: 'https://i.ytimg.com/vi/hVHcBVSD66Y/maxresdefault.jpg',
     instagram: 'https://www.instagram.com/kairavibuch/',
-    episodeId: 'cLjRwBZ_uus',
+    episodeId: 'hVHcBVSD66Y',
+    youtubeUrl: 'https://youtu.be/hVHcBVSD66Y?si=Fvyb3BLUfOWAoSuh',
     episodeNumber: '#20',
     episodeTitle: 'Musical Journey, Garba Stardom & Raw Conversations',
     quote: 'Singing continuous 5-hour Navratri sets requires spiritual devotion, not just physical endurance.',
@@ -153,7 +154,7 @@ const GuestsPage = () => {
                     />
 
                     <a
-                      href={`https://www.youtube.com/watch?v=${guest.episodeId}`}
+                      href={guest.youtubeUrl || `https://www.youtube.com/watch?v=${guest.episodeId}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-colors flex items-center justify-center"
@@ -219,7 +220,7 @@ const GuestsPage = () => {
                   </a>
 
                   <a
-                    href={`https://www.youtube.com/watch?v=${guest.episodeId}`}
+                    href={guest.youtubeUrl || `https://www.youtube.com/watch?v=${guest.episodeId}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wider text-black bg-offrecord-lime hover:bg-offrecord-limeHover btn-3d-lime border border-black/10"

@@ -34,11 +34,11 @@ const guests = [
     name: 'Kairavi Buch',
     designation: 'Folk & Garba Singer',
     bio: 'Iconic vocalist whose vibrant performances headline global Garba festivals. She speaks candidly with Lalit about vocal discipline, stage pressure, and heritage music.',
-    image: 'https://i.ytimg.com/vi/cLjRwBZ_uus/hqdefault.jpg',
-    videoId: 'cLjRwBZ_uus',
+    image: 'https://i.ytimg.com/vi/hVHcBVSD66Y/maxresdefault.jpg',
+    videoId: 'hVHcBVSD66Y',
     instagram: 'https://www.instagram.com/kairavibuch/',
     instagramHandle: '@kairavibuch',
-    youtubeUrl: 'https://www.youtube.com/watch?v=cLjRwBZ_uus',
+    youtubeUrl: 'https://youtu.be/hVHcBVSD66Y?si=Fvyb3BLUfOWAoSuh',
     specialty: 'Folk & Devotional'
   },
   {
