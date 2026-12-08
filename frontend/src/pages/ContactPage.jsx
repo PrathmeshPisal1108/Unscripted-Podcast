@@ -1,11 +1,13 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Sparkles, MapPin, Mail, Phone, MessageSquare, Send, CheckCircle2, Clock, ShieldCheck, ArrowUpRight, Copy, Check } from 'lucide-react';
+import { Sparkles, MapPin, Mail, Phone, MessageSquare, Send, CheckCircle2, AlertCircle, Clock, ShieldCheck, ArrowUpRight, Copy, Check } from 'lucide-react';
 import axios from 'axios';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import YouTubeIcon from '../components/common/YouTubeIcon';
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 const ContactPage = () => {
   const [formData, setFormData] = useState({
@@ -14,13 +16,17 @@ const ContactPage = () => {
     phone: '',
     purpose: 'General Inquiry',
     packageInterest: 'General Inquiry',
-    message: ''
+    message: '',
+    honeypot: '' // Hidden spam trap field
   });
 
+  const [fieldErrors, setFieldErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const formLoadedAt = useRef(Date.now());
+  const lastSubmitAt = useRef(0);
 
   const handleCopyEmail = () => {
     navigator.clipboard.writeText('unscriptedlalit@gmail.com');
@@ -29,32 +35,84 @@ const ContactPage = () => {
   };
 
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    if (fieldErrors[name]) {
+      setFieldErrors((prev) => ({ ...prev, [name]: '' }));
+    }
+    if (errorMsg) setErrorMsg('');
+  };
+
+  const validateForm = () => {
+    const errors = {};
+    if (!formData.name.trim() || formData.name.trim().length < 2) {
+      errors.name = 'Please enter your full name (at least 2 characters).';
+    }
+    if (!formData.email.trim()) {
+      errors.email = 'Email address is required.';
+    } else if (!EMAIL_REGEX.test(formData.email.trim())) {
+      errors.email = 'Please enter a valid email address (e.g. name@domain.com).';
+    }
+    if (!formData.phone.trim() || formData.phone.replace(/\D/g, '').length < 8) {
+      errors.phone = 'Please enter a valid phone or WhatsApp number.';
+    }
+    if (!formData.message.trim() || formData.message.trim().length < 10) {
+      errors.message = 'Please enter a message of at least 10 characters.';
+    }
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
     setErrorMsg('');
 
+    // Spam protection 1: Honeypot check
+    if (formData.honeypot) {
+      setSubmitted(true);
+      return;
+    }
+
+    // Spam protection 2: Minimum human fill-time check (2 seconds)
+    if (Date.now() - formLoadedAt.current < 2000) {
+      setErrorMsg('Submission too fast. Please take a moment to review your details and try again.');
+      return;
+    }
+
+    // Spam protection 3: Cooldown rate limit (30 seconds)
+    if (lastSubmitAt.current && Date.now() - lastSubmitAt.current < 30000) {
+      setErrorMsg('Please wait 30 seconds before sending another message.');
+      return;
+    }
+
+    if (!validateForm()) {
+      setErrorMsg('Please fix the highlighted fields below before submitting.');
+      return;
+    }
+
+    setLoading(true);
+
     try {
-      // Connect to backend MongoDB API
       const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
       await axios.post(`${apiUrl}/inquiries`, {
-        brandName: formData.name,
-        contactPerson: formData.name,
-        email: formData.email,
-        phone: formData.phone,
+        brandName: formData.name.trim(),
+        contactPerson: formData.name.trim(),
+        email: formData.email.trim(),
+        phone: formData.phone.trim(),
         packageInterest: formData.purpose,
-        message: formData.message,
+        message: formData.message.trim(),
         budget: 'Not Specified'
       });
 
+      lastSubmitAt.current = Date.now();
       setSubmitted(true);
     } catch (err) {
       console.error('Contact form submission error:', err);
-      // Even if backend fails momentarily, provide reassuring success state for frontend UX
-      setSubmitted(true);
+      const serverMsg = err?.response?.data?.message;
+      setErrorMsg(
+        serverMsg ||
+          'Unable to send your message right now. Please try again or email us directly at unscriptedlalit@gmail.com.'
+      );
     } finally {
       setLoading(false);
     }
@@ -225,18 +283,39 @@ const ContactPage = () => {
                     </p>
                     <button
                       type="button"
-                      onClick={() => { setSubmitted(false); setFormData({ name: '', email: '', phone: '', purpose: 'General Inquiry', packageInterest: 'General', message: '' }); }}
+                      onClick={() => { setSubmitted(false); setFieldErrors({}); setErrorMsg(''); setFormData({ name: '', email: '', phone: '', purpose: 'General Inquiry', packageInterest: 'General', message: '', honeypot: '' }); }}
                       className="px-6 py-2.5 rounded-full text-xs font-bold bg-[#0C1126] text-white"
                     >
                       Send Another Message
                     </button>
                   </div>
                 ) : (
-                  <form onSubmit={handleSubmit} className="space-y-5">
+                  <form onSubmit={handleSubmit} noValidate className="space-y-5">
                     <div>
                       <h3 className="text-2xl font-black text-[#0C1126] mb-1">Send a Direct Message</h3>
                       <p className="text-xs text-[#4E5161]">Fill out the details below and we will get back to you shortly.</p>
                     </div>
+
+                    {/* Honeypot Spam Trap (hidden from real users) */}
+                    <div className="absolute -left-[9999px] opacity-0 pointer-events-none" aria-hidden="true">
+                      <label htmlFor="honeypot">Leave this field empty</label>
+                      <input
+                        id="honeypot"
+                        type="text"
+                        name="honeypot"
+                        tabIndex={-1}
+                        autoComplete="off"
+                        value={formData.honeypot}
+                        onChange={handleChange}
+                      />
+                    </div>
+
+                    {errorMsg && (
+                      <div role="alert" className="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm font-semibold flex items-start gap-2.5">
+                        <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-600" />
+                        <span>{errorMsg}</span>
+                      </div>
+                    )}
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
@@ -250,8 +329,13 @@ const ContactPage = () => {
                           value={formData.name}
                           onChange={handleChange}
                           placeholder="e.g. Rahul Patel"
-                          className="w-full px-4 py-3 rounded-2xl bg-[#F5F7EC] border border-black/10 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-purple-600"
+                          className={`w-full px-4 py-3 rounded-2xl bg-[#F5F7EC] border text-sm font-medium focus:outline-none focus:ring-2 ${
+                            fieldErrors.name ? 'border-red-400 focus:ring-red-500' : 'border-black/10 focus:ring-purple-600'
+                          }`}
                         />
+                        {fieldErrors.name && (
+                          <p className="text-[11px] text-red-600 font-semibold mt-1">{fieldErrors.name}</p>
+                        )}
                       </div>
 
                       <div>
@@ -265,8 +349,13 @@ const ContactPage = () => {
                           value={formData.email}
                           onChange={handleChange}
                           placeholder="you@company.com"
-                          className="w-full px-4 py-3 rounded-2xl bg-[#F5F7EC] border border-black/10 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-purple-600"
+                          className={`w-full px-4 py-3 rounded-2xl bg-[#F5F7EC] border text-sm font-medium focus:outline-none focus:ring-2 ${
+                            fieldErrors.email ? 'border-red-400 focus:ring-red-500' : 'border-black/10 focus:ring-purple-600'
+                          }`}
                         />
+                        {fieldErrors.email && (
+                          <p className="text-[11px] text-red-600 font-semibold mt-1">{fieldErrors.email}</p>
+                        )}
                       </div>
                     </div>
 
@@ -282,8 +371,13 @@ const ContactPage = () => {
                           value={formData.phone}
                           onChange={handleChange}
                           placeholder="+91 98765 43210"
-                          className="w-full px-4 py-3 rounded-2xl bg-[#F5F7EC] border border-black/10 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-purple-600"
+                          className={`w-full px-4 py-3 rounded-2xl bg-[#F5F7EC] border text-sm font-medium focus:outline-none focus:ring-2 ${
+                            fieldErrors.phone ? 'border-red-400 focus:ring-red-500' : 'border-black/10 focus:ring-purple-600'
+                          }`}
                         />
+                        {fieldErrors.phone && (
+                          <p className="text-[11px] text-red-600 font-semibold mt-1">{fieldErrors.phone}</p>
+                        )}
                       </div>
 
                       <div>
@@ -315,8 +409,13 @@ const ContactPage = () => {
                         value={formData.message}
                         onChange={handleChange}
                         placeholder="Tell us about your brand, guest suggestion, or what you'd like to collaborate on..."
-                        className="w-full px-4 py-3 rounded-2xl bg-[#F5F7EC] border border-black/10 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-purple-600 resize-none"
+                        className={`w-full px-4 py-3 rounded-2xl bg-[#F5F7EC] border text-sm font-medium focus:outline-none focus:ring-2 resize-none ${
+                          fieldErrors.message ? 'border-red-400 focus:ring-red-500' : 'border-black/10 focus:ring-purple-600'
+                        }`}
                       />
+                      {fieldErrors.message && (
+                        <p className="text-[11px] text-red-600 font-semibold mt-1">{fieldErrors.message}</p>
+                      )}
                     </div>
 
                     <button

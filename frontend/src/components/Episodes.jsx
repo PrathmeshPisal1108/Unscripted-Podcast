@@ -289,63 +289,81 @@ const Episodes = () => {
             </motion.div>
 
             {/* Grid of Remaining Official Full Episodes */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-              {officialFullEpisodes.slice(1).map((ep) => (
-                <div
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 perspective-1000">
+              {officialFullEpisodes.slice(1).map((ep, idx) => (
+                <motion.div
                   key={ep.id}
-                  className="rounded-3xl bg-white border border-black/10 shadow-sm card-3d overflow-hidden flex flex-col justify-between h-full"
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.45, delay: idx * 0.08 }}
+                  className="group rounded-3xl bg-white border border-black/10 hover:border-purple-300 shadow-sm hover:shadow-xl card-3d-hover overflow-hidden flex flex-col justify-between h-full transition-all duration-300"
                 >
                   <div>
-                    {/* Official Thumbnail (16:9 Aspect Ratio) */}
-                    <div className="relative aspect-video bg-black overflow-hidden group w-full">
+                    {/* Consistent 16:9 Thumbnail Container */}
+                    <div className="relative aspect-video bg-slate-950 overflow-hidden w-full">
                       <img
                         src={ep.thumbnail}
-                        alt={ep.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        alt={`${ep.title} — ${ep.guest}`}
+                        loading="lazy"
+                        className="w-full h-full object-cover object-center transform transition-transform duration-700 ease-out group-hover:scale-105"
                         referrerPolicy="no-referrer"
                         onError={(e) => {
-                          e.target.onerror = null;
-                          e.target.src = `https://i.ytimg.com/vi/${ep.videoId}/hqdefault.jpg`;
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = `https://i.ytimg.com/vi/${ep.videoId}/hqdefault.jpg`;
                         }}
                       />
 
-                      {/* Direct YouTube Watch Click */}
+                      {/* Direct YouTube Watch Overlay */}
                       <a
                         href={ep.youtubeUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="absolute inset-0 bg-black/35 group-hover:bg-black/15 transition-colors flex items-center justify-center cursor-pointer"
-                        aria-label={`Watch ${ep.title} on YouTube`}
+                        className="absolute inset-0 bg-black/35 group-hover:bg-black/15 transition-colors duration-300 flex items-center justify-center cursor-pointer"
+                        aria-label={`Watch ${ep.title} with ${ep.guest} on YouTube`}
                       >
-                        <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                        <div className="w-14 h-14 rounded-full bg-white/95 flex items-center justify-center shadow-xl transform transition-all duration-300 group-hover:scale-110 group-hover:shadow-2xl">
                           <YouTubeIcon className="w-6 h-6" variant="colored" />
                         </div>
                       </a>
 
-                      <div className="absolute top-3 left-3 flex items-center gap-1.5">
+                      <div className="absolute top-3 left-3 flex items-center gap-1.5 pointer-events-none">
                         <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-black/80 text-white backdrop-blur-sm">
                           {ep.epNumber}
                         </span>
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white text-[#0C1126] shadow-sm">
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/95 text-[#0C1126] shadow-sm">
                           {ep.category}
                         </span>
                       </div>
 
-                      <div className="absolute bottom-3 right-3 px-2 py-0.5 rounded-md text-[10px] font-bold bg-black/80 text-white">
-                        {ep.duration}
+                      <div className="absolute bottom-3 right-3 px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-black/80 text-white backdrop-blur-sm pointer-events-none flex items-center gap-1">
+                        <Clock className="w-3 h-3 text-offrecord-lime" />
+                        <span>{ep.duration}</span>
                       </div>
                     </div>
 
-                    {/* Metadata & Description */}
+                    {/* Episode Title, Guest Name & Description */}
                     <div className="p-5 sm:p-6">
-                      <div className="flex items-center justify-between text-xs mb-2">
-                        <span className="font-bold text-purple-700 uppercase tracking-wider">{ep.guest}</span>
-                        <span className="text-[11px] text-[#4E5161] font-semibold">{ep.views}</span>
+                      <div className="flex items-center justify-between gap-2 text-xs mb-2.5">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-50 text-purple-700 font-bold uppercase tracking-wider text-[10px] border border-purple-100 truncate">
+                          {ep.guest}
+                        </span>
+                        <span className="text-[11px] text-[#4E5161] font-semibold flex items-center gap-1 flex-shrink-0">
+                          <Eye className="w-3 h-3 text-purple-600" />
+                          {ep.views}
+                        </span>
                       </div>
 
-                      <h4 className="font-sans font-bold text-base sm:text-lg text-[#0C1126] mb-2 line-clamp-2 leading-snug">
-                        {ep.title}
-                      </h4>
+                      <a
+                        href={ep.youtubeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="block"
+                      >
+                        <h4 className="font-sans font-bold text-base sm:text-lg text-[#0C1126] group-hover:text-purple-700 transition-colors duration-200 mb-2 line-clamp-2 min-h-[3.25rem] leading-snug">
+                          {ep.title}
+                        </h4>
+                      </a>
 
                       <p className="text-xs text-[#4E5161] line-clamp-2 leading-relaxed">
                         {ep.description}
@@ -354,13 +372,13 @@ const Episodes = () => {
                   </div>
 
                   {/* Direct Watch Button in Card Footer */}
-                  <div className="px-5 sm:px-6 pb-5 sm:pb-6 pt-3 border-t border-black/5 flex items-center justify-between">
-                    <span className="text-[11px] font-bold text-[#4E5161]">{ep.role}</span>
+                  <div className="px-5 sm:px-6 pb-5 sm:pb-6 pt-3 border-t border-black/5 flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-bold text-[#4E5161] truncate">{ep.role}</span>
                     <a
                       href={ep.youtubeUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider text-black bg-offrecord-lime hover:bg-offrecord-limeHover btn-3d-lime border border-black/10"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider text-black bg-offrecord-lime hover:bg-offrecord-limeHover btn-3d-lime border border-black/10 flex-shrink-0"
                     >
                       <YouTubeIcon className="w-3.5 h-3.5" variant="colored" />
                       <span>Watch Full</span>
@@ -368,7 +386,7 @@ const Episodes = () => {
                     </a>
                   </div>
 
-                </div>
+                </motion.div>
               ))}
             </div>
           </div>
@@ -383,10 +401,10 @@ const Episodes = () => {
                 href={short.youtubeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group rounded-3xl bg-white border border-black/10 shadow-sm card-3d overflow-hidden flex flex-col justify-between h-full"
+                className="group rounded-3xl bg-white border border-black/10 hover:border-red-300 shadow-sm hover:shadow-xl card-3d-hover overflow-hidden flex flex-col justify-between h-full transition-all duration-300"
               >
-                {/* 9:16 Portrait Ratio Container with Official YouTube Thumbnail */}
-                <div className="relative aspect-[9/15] bg-black overflow-hidden w-full">
+                {/* Consistent 9:16 Portrait Ratio Container */}
+                <div className="relative aspect-[9/16] bg-slate-950 overflow-hidden w-full">
                   <img
                     src={short.thumbnail}
                     alt={short.title}

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { NavLink, Link, useLocation } from 'react-router-dom';
-import { Menu, X, ArrowUpRight, Sparkles, Radio } from 'lucide-react';
+import { NavLink, Link, useLocation, useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Menu, X, ArrowUpRight } from 'lucide-react';
 import YouTubeIcon from './common/YouTubeIcon';
 
 const navLinks = [
@@ -15,37 +16,82 @@ const navLinks = [
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
 
   // Close mobile drawer when route changes
   useEffect(() => {
     setMobileMenuOpen(false);
   }, [location.pathname]);
 
+  // Track scroll state and smooth scroll progress indicator
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+      const scrollTop = window.scrollY;
+      setIsScrolled(scrollTop > 20);
+
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+      setScrollProgress(progress);
     };
+
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Lock body scroll when mobile menu is open
+  // Lock body scroll when mobile menu is open, support Escape key & desktop resize
   useEffect(() => {
     if (mobileMenuOpen) {
       document.body.style.overflow = 'hidden';
     } else {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = '';
     }
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape' && mobileMenuOpen) {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    const handleResize = () => {
+      if (window.innerWidth >= 1024 && mobileMenuOpen) {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('resize', handleResize);
+
     return () => {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('resize', handleResize);
     };
   }, [mobileMenuOpen]);
 
-  const handleLogoClick = () => {
+  // Logo click: redirect to homepage and smooth scroll to top
+  const handleLogoClick = (e) => {
+    e.preventDefault();
     setMobileMenuOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (location.pathname !== '/') {
+      navigate('/');
+      setTimeout(() => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }, 50);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  // Nav item click: smooth scroll to top if already on route, or close mobile drawer
+  const handleNavClick = (path) => {
+    setMobileMenuOpen(false);
+    if (location.pathname === path) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   return (
@@ -60,12 +106,12 @@ const Navbar = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between gap-3 sm:gap-6">
             
-            {/* Single Brand Logo & Title with 3D Depth — Direct Render Home Page */}
+            {/* Brand Logo & Title — Redirects to Homepage */}
             <Link
               to="/"
               onClick={handleLogoClick}
               className="flex items-center gap-2.5 sm:gap-3.5 group focus:outline-none flex-shrink-0 cursor-pointer"
-              aria-label="Unscripted by Lalit Homepage"
+              aria-label="Go to Unscripted by Lalit Homepage"
             >
               <div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-full p-0.5 bg-gradient-to-tr from-purple-600 via-offrecord-lime to-sky-400 shadow-md shadow-purple-500/20 transition-transform duration-300 group-hover:scale-105 group-hover:rotate-3">
                 <img
@@ -94,24 +140,43 @@ const Navbar = () => {
               </div>
             </Link>
 
-            {/* Desktop Navigation Links — 3D Floating Pill Container */}
-            <nav className="hidden lg:flex items-center gap-1 xl:gap-2 bg-white/90 backdrop-blur-md px-3 xl:px-4 py-1.5 rounded-full border border-indigo-200/60 shadow-md shadow-indigo-500/5">
-              {navLinks.map((link) => (
-                <NavLink
-                  key={link.name}
-                  to={link.path}
-                  end={link.path === '/'}
-                  className={({ isActive }) =>
-                    `px-3.5 xl:px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-200 ${
+            {/* Desktop Navigation Links — Animated Active Indicator */}
+            <nav
+              aria-label="Main Navigation"
+              className="hidden lg:flex items-center gap-1 xl:gap-1.5 bg-white/90 backdrop-blur-md px-2.5 xl:px-3 py-1.5 rounded-full border border-indigo-200/60 shadow-md shadow-indigo-500/5"
+            >
+              {navLinks.map((link) => {
+                const isActive =
+                  link.path === '/'
+                    ? location.pathname === '/'
+                    : location.pathname.startsWith(link.path);
+
+                return (
+                  <NavLink
+                    key={link.name}
+                    to={link.path}
+                    end={link.path === '/'}
+                    onClick={() => handleNavClick(link.path)}
+                    className={`relative px-3.5 xl:px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition-colors duration-200 flex items-center gap-1.5 ${
                       isActive
-                        ? 'bg-[#0C1126] text-white shadow-sm'
+                        ? 'text-white'
                         : 'text-[#3B4056] hover:text-[#0C1126] hover:bg-black/5'
-                    }`
-                  }
-                >
-                  {link.name}
-                </NavLink>
-              ))}
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="navbar-active-pill"
+                        transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                        className="absolute inset-0 rounded-full bg-[#0C1126] shadow-sm -z-10"
+                      />
+                    )}
+                    {isActive && (
+                      <span className="w-1.5 h-1.5 rounded-full bg-offrecord-lime flex-shrink-0" />
+                    )}
+                    <span className="relative z-10">{link.name}</span>
+                  </NavLink>
+                );
+              })}
             </nav>
 
             {/* Right Action Group: Desktop YouTube Badge + Sponsorship CTA */}
@@ -130,6 +195,7 @@ const Navbar = () => {
 
               <Link
                 to="/sponsors"
+                onClick={() => handleNavClick('/sponsors')}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider text-black bg-offrecord-lime hover:bg-offrecord-limeHover btn-3d-lime border border-black/10"
               >
                 <span>Partner</span>
@@ -137,14 +203,15 @@ const Navbar = () => {
               </Link>
             </div>
 
-            {/* Mobile Toggle Button (Single clean hamburger menu, no duplicate logos or cluttered badges) */}
+            {/* Mobile Toggle Button */}
             <div className="flex items-center lg:hidden">
               <button
                 type="button"
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="p-2 sm:p-2.5 rounded-full bg-white/90 border border-indigo-200/60 text-[#0C1126] hover:bg-white transition-all shadow-sm focus:outline-none"
+                onClick={() => setMobileMenuOpen((prev) => !prev)}
+                className="p-2 sm:p-2.5 rounded-full bg-white/90 border border-indigo-200/60 text-[#0C1126] hover:bg-white transition-all shadow-sm focus:outline-none active:scale-95"
                 aria-label={mobileMenuOpen ? 'Close Navigation Menu' : 'Open Navigation Menu'}
                 aria-expanded={mobileMenuOpen}
+                aria-controls="mobile-navigation-drawer"
               >
                 {mobileMenuOpen ? <X className="w-5 h-5 text-red-600" /> : <Menu className="w-5 h-5" />}
               </button>
@@ -152,91 +219,125 @@ const Navbar = () => {
 
           </div>
         </div>
+
+        {/* Smooth Scroll Progress Bar */}
+        <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-indigo-200/30 overflow-hidden pointer-events-none">
+          <div
+            className="h-full bg-gradient-to-r from-purple-600 via-violet-500 to-offrecord-lime transition-[width] duration-150 ease-out"
+            style={{ width: `${scrollProgress}%` }}
+          />
+        </div>
       </header>
 
-      {/* Full-Screen Mobile Drawer with High-Quality 3D Animation — No Duplicate Logo */}
-      {mobileMenuOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm lg:hidden transition-opacity duration-300"
-          onClick={() => setMobileMenuOpen(false)}
-        >
-          <div
-            className="fixed inset-y-0 right-0 w-full max-w-xs sm:max-w-sm bg-gradient-to-b from-sky-50 via-violet-50 to-[#F5F7EC] border-l border-indigo-200/50 shadow-2xl p-6 flex flex-col justify-between overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
+      {/* Full-Screen Mobile Drawer with Smooth Slide Animation */}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            id="mobile-navigation-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile Navigation"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm lg:hidden"
+            onClick={() => setMobileMenuOpen(false)}
           >
-            {/* Drawer Header without duplicate logo */}
-            <div>
-              <div className="flex items-center justify-between pb-5 border-b border-black/10 mb-6">
-                <span className="text-xs font-bold uppercase tracking-widest text-purple-700">
-                  Menu Navigation
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="p-2 rounded-full bg-white border border-black/10 text-gray-700 hover:bg-black/5"
-                  aria-label="Close menu"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              {/* Mobile Routed Navigation Links */}
-              <nav className="flex flex-col gap-2">
-                {navLinks.map((link) => (
-                  <NavLink
-                    key={link.name}
-                    to={link.path}
-                    end={link.path === '/'}
-                    onClick={() => {
-                      setMobileMenuOpen(false);
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    className={({ isActive }) =>
-                      `px-4 py-3 rounded-2xl text-sm font-bold uppercase tracking-wider flex items-center justify-between transition-all ${
-                        isActive
-                          ? 'bg-[#0C1126] text-white shadow-md'
-                          : 'text-[#3B4056] hover:bg-white hover:text-[#0C1126]'
-                      }`
-                    }
+            <motion.div
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ type: 'spring', stiffness: 320, damping: 32 }}
+              className="fixed inset-y-0 right-0 w-full max-w-xs sm:max-w-sm bg-gradient-to-b from-sky-50 via-violet-50 to-[#F5F7EC] border-l border-indigo-200/50 shadow-2xl p-6 flex flex-col justify-between overflow-y-auto"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Drawer Header */}
+              <div>
+                <div className="flex items-center justify-between pb-5 border-b border-black/10 mb-6">
+                  <Link
+                    to="/"
+                    onClick={handleLogoClick}
+                    className="text-xs font-black uppercase tracking-widest text-purple-700 hover:text-[#0C1126] transition-colors"
                   >
-                    <span>{link.name}</span>
-                    <ArrowUpRight className="w-4 h-4 opacity-70" />
-                  </NavLink>
-                ))}
-              </nav>
-            </div>
+                    Unscripted Podcast
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="p-2 rounded-full bg-white border border-black/10 text-gray-700 hover:bg-black/5 active:scale-95 transition-transform"
+                    aria-label="Close menu"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
 
-            {/* Drawer Bottom Actions */}
-            <div className="pt-6 border-t border-black/10 flex flex-col gap-3">
-              <a
-                href="https://www.youtube.com/@lalitcrock7203"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2.5 px-4 py-3 rounded-2xl text-xs font-bold bg-white text-[#0C1126] border border-black/10 shadow-sm"
-              >
-                <YouTubeIcon className="w-4 h-4" variant="colored" />
-                <span>Subscribe on YouTube</span>
-              </a>
-
-              <Link
-                to="/sponsors"
-                onClick={() => setMobileMenuOpen(false)}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-2xl text-xs font-bold uppercase tracking-wider text-black bg-offrecord-lime btn-3d-lime border border-black/10 text-center"
-              >
-                <span>Partner With Us</span>
-                <ArrowUpRight className="w-4 h-4" />
-              </Link>
-
-              <div className="text-center pt-2">
-                <span className="text-[10px] text-gray-500 font-medium tracking-wide">
-                  Hosted by Lalit Parghi • Vadodara, Gujarat
-                </span>
+                {/* Mobile Routed Navigation Links with Active Indicator */}
+                <nav className="flex flex-col gap-2" aria-label="Mobile Links">
+                  {navLinks.map((link) => (
+                    <NavLink
+                      key={link.name}
+                      to={link.path}
+                      end={link.path === '/'}
+                      onClick={() => handleNavClick(link.path)}
+                      className={({ isActive }) =>
+                        `px-4 py-3 rounded-2xl text-sm font-bold uppercase tracking-wider flex items-center justify-between transition-all ${
+                          isActive
+                            ? 'bg-[#0C1126] text-white shadow-md'
+                            : 'text-[#3B4056] hover:bg-white hover:text-[#0C1126]'
+                        }`
+                      }
+                    >
+                      {({ isActive }) => (
+                        <>
+                          <span className="flex items-center gap-2.5">
+                            <span
+                              className={`w-2 h-2 rounded-full transition-colors ${
+                                isActive ? 'bg-offrecord-lime' : 'bg-transparent'
+                              }`}
+                            />
+                            <span>{link.name}</span>
+                          </span>
+                          <ArrowUpRight className={`w-4 h-4 ${isActive ? 'text-offrecord-lime' : 'opacity-70'}`} />
+                        </>
+                      )}
+                    </NavLink>
+                  ))}
+                </nav>
               </div>
-            </div>
 
-          </div>
-        </div>
-      )}
+              {/* Drawer Bottom Actions */}
+              <div className="pt-6 border-t border-black/10 flex flex-col gap-3">
+                <a
+                  href="https://www.youtube.com/@lalitcrock7203"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full inline-flex items-center justify-center gap-2.5 px-4 py-3 rounded-2xl text-xs font-bold bg-white text-[#0C1126] border border-black/10 shadow-sm hover:bg-red-50 transition-colors"
+                >
+                  <YouTubeIcon className="w-4 h-4" variant="colored" />
+                  <span>Subscribe on YouTube</span>
+                </a>
+
+                <Link
+                  to="/sponsors"
+                  onClick={() => handleNavClick('/sponsors')}
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-2xl text-xs font-bold uppercase tracking-wider text-black bg-offrecord-lime btn-3d-lime border border-black/10 text-center"
+                >
+                  <span>Partner With Us</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </Link>
+
+                <div className="text-center pt-2">
+                  <span className="text-[10px] text-gray-500 font-medium tracking-wide">
+                    Hosted by Lalit Parghi • Vadodara, Gujarat
+                  </span>
+                </div>
+              </div>
+
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 };

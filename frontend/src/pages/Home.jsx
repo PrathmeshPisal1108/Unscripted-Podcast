@@ -21,11 +21,11 @@ const Home = () => {
   };
 
   return (
-    <div className="relative min-h-screen">
+    <div className="relative min-h-screen w-full overflow-x-hidden">
       {/* Sticky Off Record Navigation */}
       <Navbar />
 
-      <main>
+      <main className="w-full overflow-x-hidden">
         {/* Editorial Hero Section */}
         <Hero />
 
